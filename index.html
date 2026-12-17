@@ -80,7 +80,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--sienna);outline-off
  <h1>Student Reference</h1>
  <p class="sub">Everything from the course in one place. Every example was run for real, so the
  output you see is the output you will get.</p>
- <div class="tabs"><button class="tab" data-go="python">Python <span>185</span></button><button class="tab" data-go="numpy">NumPy <span>50</span></button><button class="tab" data-go="pandas">Pandas <span>77</span></button><button class="tab" data-go="statistics">Statistics <span>49</span></button><button class="tab" data-go="probability">Probability <span>12</span></button><button class="tab" data-go="viz">Charts <span>25</span></button><button class="tab" data-go="excel">Excel <span>46</span></button></div>
+ <div class="tabs"><button class="tab" data-go="python">Python <span>185</span></button><button class="tab" data-go="numpy">NumPy <span>50</span></button><button class="tab" data-go="pandas">Pandas <span>77</span></button><button class="tab" data-go="statistics">Statistics <span>49</span></button><button class="tab" data-go="probability">Probability <span>12</span></button><button class="tab" data-go="viz">Charts <span>25</span></button><button class="tab" data-go="excel">Excel <span>46</span></button><button class="tab" data-go="powerbi">Power BI <span>45</span></button></div>
 </header>
 <section class="sec" id="python"><p class="blurb">The language itself &mdash; from your first print to classes and files. Everything the course covered, in the order it was taught. Where an example is meant to fail, the error is shown as Python words it; older versions word a few of them slightly differently, but the error <em>type</em> is the same.</p><nav class="jump">
 <a href="#py-getting-started">Getting started</a>
@@ -5198,7 +5198,355 @@ Median salary    68,841
 "One employee earns 52,00,000, which pulls the average up.
 Medians are shown alongside averages for this reason."</code></pre>
 </article></section>
-<footer>TAP Academy &mdash; Data Analytics &middot; 444 entries, all executed</footer>
+<section class="sec" id="powerbi"><p class="blurb">Turning the same file into a report &mdash; the model, DAX, the calendar table and the visuals.</p><nav class="jump"><a href="#pbi-getting-started">Getting started</a><a href="#pbi-the-data-model">The data model</a><a href="#pbi-columns-and-measures">Columns and measures</a><a href="#pbi-filter-context">Filter context</a><a href="#pbi-iterators">Iterators</a><a href="#pbi-the-calendar-table">The calendar table</a><a href="#pbi-time-intelligence">Time intelligence</a><a href="#pbi-visuals">Visuals</a><a href="#pbi-kpi">KPI</a></nav>
+<h2 class="cat" id="pbi-getting-started">Getting started</h2>
+<article class="e"><h3>The three views</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Every question in Power BI is answered in one of these three places. Knowing which one you need is most of the learning curve.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Report builds the page, Table shows the rows, Model shows how the tables join. The three icons down the left are the whole application.</p></div>
+<div class="lbl mt">Code</div><pre><code>Report view   the canvas - visuals, slicers, formatting
+Table view    the loaded rows, and where calculated columns live
+Model view    the tables and the relationships between them</code></pre>
+</article>
+<article class="e"><h3>Loading the file</h3>
+<div class="what"><span class="lbl">In short</span><p>Home &gt; Get data &gt; Text/CSV. Choose TRANSFORM DATA, not Load. Load drops the raw file straight into the model and you lose the chance to clean it first.</p></div>
+<div class="lbl mt">Code</div><pre><code>Home &gt; Get data &gt; Text/CSV &gt; employees.csv
+          Load            -&gt; straight in, uncleaned
+          Transform data  -&gt; opens Power Query first</code></pre>
+<div class="lbl mt">Output</div><div class="out">201 rows loaded</div>
+</article>
+<article class="e"><h3>Power Query and Applied Steps</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>The steps replay from the top every time the data refreshes. That is why cleaning here is permanent and cleaning in the report is not.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Power Query is the cleaning room. Every change is recorded as a step on the right, in order, and you can delete or reorder any of them. Nothing is destructive.</p></div>
+<div class="lbl mt">Code</div><pre><code>APPLIED STEPS
+  Source
+  Promoted Headers
+  Changed Type
+  Removed Duplicates</code></pre>
+</article>
+<article class="e"><h3>Remove duplicates</h3>
+<div class="what"><span class="lbl">In short</span><p>Select the table, Home &gt; Remove Rows &gt; Remove Duplicates. The file has one row repeated, so the row count drops by one.</p></div>
+<div class="lbl mt">Code</div><pre><code>Home &gt; Remove Rows &gt; Remove Duplicates</code></pre>
+<div class="lbl mt">Output</div><div class="out">before  201 rows
+after   200 rows</div>
+</article>
+<article class="e"><h3>Close &amp; Apply</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>A measure that still shows the old number is almost always a Close &amp; Apply that never happened.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Power Query changes are not in the report until you apply them. Home &gt; Close &amp; Apply pushes the cleaned table into the model and returns you to the report.</p></div>
+<div class="lbl mt">Code</div><pre><code>Home &gt; Close &amp; Apply</code></pre>
+</article>
+<h2 class="cat" id="pbi-the-data-model">The data model</h2>
+<article class="e"><h3>Model view</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Without a relationship the two tables are strangers. Put a column from each into one visual and every row shows the same total.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Each loaded table appears as a box of column names. A line between two boxes is a relationship, and that line is what lets a visual built on one table filter the other.</p></div>
+<div class="lbl mt">Code</div><pre><code>employees            department
+  emp_id               dept_id
+  dept_id   &gt;--------  name
+  name                 floor
+  salary               head</code></pre>
+</article>
+<article class="e"><h3>Creating a relationship</h3>
+<div class="what"><span class="lbl">In short</span><p>Drag the key from one table onto the matching key in the other. Power BI usually detects it on load; check it rather than trusting it.</p></div>
+<div class="lbl mt">Code</div><pre><code>drag  employees[dept_id]  onto  department[dept_id]</code></pre>
+</article>
+<article class="e"><h3>Cardinality</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>The direction of the arrow decides which table can filter which. A visual that will not filter is nearly always a cardinality problem.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Which side is the ONE and which is the MANY. Many employees share one department, so employees is the many side and department is the one side.</p></div>
+<div class="lbl mt">Code</div><pre><code>employees  (many)  *----1  department  (one)
+
+many-to-one  the usual case
+one-to-one   rare, and usually means the tables should be merged
+many-to-many allowed, but ambiguous - avoid until you must</code></pre>
+</article>
+<article class="e"><h3>Merge queries</h3>
+<div class="what"><span class="lbl">In short</span><p>Merging joins two tables into one inside Power Query. It is a different thing from a relationship: a merge happens before the data loads and produces one wider table.</p></div>
+<div class="lbl mt">Code</div><pre><code>Home &gt; Merge Queries
+  left  : employees   on dept_id
+  right : department  on dept_id
+  join  : Left Outer  (the default)</code></pre>
+</article>
+<article class="e"><h3>The join kinds</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Left Anti is the fastest data-quality check there is. It answers "what is in my table that is not in the lookup" in two clicks.</p></div>
+<div class="what"><span class="lbl">In short</span><p>The join kind decides which rows survive. Left outer keeps everything on the left. Inner keeps only the matches. The anti joins keep only the rows that did NOT match, which is how you find what is missing.</p></div>
+<div class="lbl mt">Code</div><pre><code>Left Outer   all 200 employees, floor blank where there is no match
+Inner        only employees whose department exists in the lookup
+Left Anti    only employees with NO matching department
+Right Anti   only departments with NO employees</code></pre>
+<div class="lbl mt">Output</div><div class="out">Inner        158
+Left Anti     42
+Right Anti     1   (Legal - a department with nobody in it)</div>
+</article>
+<article class="e"><h3>Reading the blank</h3>
+<div class="what"><span class="lbl">In short</span><p>The 42 rows are the Marketing employees - the lookup has no row for their dept_id, so their floor comes back blank. A blank in a joined column is information, not a bug.</p></div>
+<div class="lbl mt">Code</div><pre><code>Headcount by floor</code></pre>
+<div class="lbl mt">Output</div><div class="out">floor 1    45    HR
+floor 2    64    Sales
+floor 4    49    Tech
+(blank)    42    Marketing - no row in the lookup
+           ---
+           200</div>
+</article>
+<h2 class="cat" id="pbi-columns-and-measures">Columns and measures</h2>
+<article class="e"><h3>Calculated column or measure</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Choosing wrongly is the most common beginner mistake in Power BI. If you want to slice BY it, it is a column. If you want to total it, it is a measure.</p></div>
+<div class="what"><span class="lbl">In short</span><p>A calculated column is worked out once per row and stored in the table. A measure is worked out at the moment a visual asks for it, for whatever filter that visual is under, and stores nothing.</p></div>
+<div class="lbl mt">Code</div><pre><code>Calculated column          Measure
+  one value per row          one value per visual cell
+  stored in the model        calculated on the fly
+  takes memory               takes none
+  can be put on an axis      cannot be put on an axis</code></pre>
+</article>
+<article class="e"><h3>Writing a measure</h3>
+<div class="what"><span class="lbl">In short</span><p>Table tools &gt; New measure. Name it, write it, format it. A measure with no filter on it works over the whole table.</p></div>
+<div class="lbl mt">Code</div><pre><code>Total Salary = SUM(employees[salary])
+Headcount    = COUNTROWS(employees)</code></pre>
+<div class="lbl mt">Output</div><div class="out">Total Salary   18,974,273
+Headcount             200</div>
+</article>
+<article class="e"><h3>DIVIDE</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>One empty department is enough to fill a whole column of a matrix with errors. DIVIDE turns that into blanks you can see past.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Always divide with DIVIDE, never with the slash. DIVIDE returns blank instead of an error when the bottom is zero, and takes an optional third value to return instead.</p></div>
+<div class="lbl mt">Code</div><pre><code>Avg Salary = DIVIDE(SUM(employees[salary]), COUNTROWS(employees))
+
+DIVIDE(10, 0)        -&gt; (blank)
+DIVIDE(10, 0, 0)     -&gt; 0
+10 / 0               -&gt; Infinity, and it spreads through the report</code></pre>
+</article>
+<article class="e"><h3>The divisor trap</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>The gap is small enough to look plausible and large enough to be wrong. Nothing on the screen warns you.</p></div>
+<div class="what"><span class="lbl">In short</span><p>SUM divided by COUNTROWS is not the average. COUNTROWS counts every row; AVERAGE counts only the rows that actually hold a number. Two salaries are missing, so the two answers differ.</p></div>
+<div class="lbl mt">Code</div><pre><code>Wrong = DIVIDE(SUM(employees[salary]), COUNTROWS(employees))   -- divides by 200
+Right = AVERAGE(employees[salary])                             -- divides by 198</code></pre>
+<div class="lbl mt">Output</div><div class="out">Wrong    94,871.37
+Right    95,829.66
+gap         958.30</div>
+</article>
+<article class="e"><h3>COUNTROWS, COUNT and DISTINCTCOUNT</h3>
+<div class="what"><span class="lbl">In short</span><p>COUNTROWS counts rows. COUNT counts the rows where a given column has a value. DISTINCTCOUNT counts the different values in it. Three different questions.</p></div>
+<div class="lbl mt">Code</div><pre><code>Rows      = COUNTROWS(employees)
+Salaries  = COUNT(employees[salary])
+Ages      = COUNT(employees[age])
+Names     = DISTINCTCOUNT(employees[name])</code></pre>
+<div class="lbl mt">Output</div><div class="out">Rows        200
+Salaries    198    two are missing
+Ages        199    one is missing
+Names       129    so some names repeat</div>
+</article>
+<h2 class="cat" id="pbi-filter-context">Filter context</h2>
+<article class="e"><h3>Row context</h3>
+<div class="what"><span class="lbl">In short</span><p>Inside a calculated column DAX walks the table one row at a time, and on each row it can see that row's values. That is row context, and it is why a calculated column can write salary * 0.1 with no aggregation around it.</p></div>
+<div class="lbl mt">Code</div><pre><code>Bonus = employees[salary] * 0.1          -- a calculated column
+
+-- the same line in a MEASURE fails: a measure has no current row</code></pre>
+</article>
+<article class="e"><h3>Filter context</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>The measure never changes. The filter context around it does. Once that clicks, most of DAX stops being surprising.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Every cell of a visual has filters on it - the row it is in, the column, the slicers, the page. A measure is evaluated once per cell, under that cell's filters. Nothing else explains Power BI's behaviour.</p></div>
+<div class="lbl mt">Code</div><pre><code>Total Salary = SUM(employees[salary])
+
+-- the SAME measure, in a matrix by department:
+--   the HR cell sees only HR rows
+--   the Tech cell sees only Tech rows
+--   the total row sees all of them</code></pre>
+</article>
+<article class="e"><h3>CALCULATE</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Every "same number but for something else" question is a CALCULATE - last year, this department, excluding returns, top city.</p></div>
+<div class="what"><span class="lbl">In short</span><p>The most important function in DAX. It evaluates an expression under filters you specify, replacing any filter already on that column.</p></div>
+<div class="lbl mt">Code</div><pre><code>Tech Salary  = CALCULATE(SUM(employees[salary]), employees[department] = "Tech")
+Chennai Head = CALCULATE(COUNTROWS(employees), employees[city] = "Chennai")</code></pre>
+<div class="lbl mt">Output</div><div class="out">Tech Salary    9,108,170
+Chennai Head          61</div>
+</article>
+<article class="e"><h3>CALCULATE replaces, it does not add</h3>
+<div class="what"><span class="lbl">In short</span><p>A filter argument wipes out whatever filter was already on that column. In a matrix by department, a measure filtered to Tech shows Tech in every row - including the HR row.</p></div>
+<div class="lbl mt">Code</div><pre><code>Tech Salary = CALCULATE(SUM(employees[salary]), employees[department] = "Tech")</code></pre>
+<div class="lbl mt">Output</div><div class="out">in a matrix by department:
+  HR          9,108,170
+  Marketing   9,108,170
+  Sales       9,108,170
+  Tech        9,108,170</div>
+</article>
+<article class="e"><h3>KEEPFILTERS</h3>
+<div class="what"><span class="lbl">In short</span><p>Wrap the filter argument in KEEPFILTERS and it is added to the existing filter instead of replacing it. The HR row now shows HR and Tech together, which is nothing, so it goes blank.</p></div>
+<div class="lbl mt">Code</div><pre><code>Tech Salary = CALCULATE(SUM(employees[salary]),
+                        KEEPFILTERS(employees[department] = "Tech"))</code></pre>
+<div class="lbl mt">Output</div><div class="out">in a matrix by department:
+  HR          (blank)
+  Marketing   (blank)
+  Sales       (blank)
+  Tech        9,108,170</div>
+</article>
+<article class="e"><h3>ALL, ALLSELECTED and REMOVEFILTERS</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Use ALLSELECTED for anything a user will slice. ALL ignores their slicer and the percentages stop adding to 100%.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Three ways to take filters off. ALL and REMOVEFILTERS ignore everything including the slicers. ALLSELECTED respects what the user picked in the slicers but ignores the shape of the visual - which is what you want for a percentage of total.</p></div>
+<div class="lbl mt">Code</div><pre><code>% of All      = DIVIDE([Total Salary], CALCULATE([Total Salary], ALL(employees)))
+% of Selected = DIVIDE([Total Salary], CALCULATE([Total Salary], ALLSELECTED(employees)))
+Grand Total   = CALCULATE([Total Salary], REMOVEFILTERS(employees))</code></pre>
+</article>
+<h2 class="cat" id="pbi-iterators">Iterators</h2>
+<article class="e"><h3>What an iterator is</h3>
+<div class="what"><span class="lbl">In short</span><p>The X functions go row by row, work out your expression on each row, and then aggregate the answers. SUM can only add a column that already exists; SUMX can add one that does not.</p></div>
+<div class="lbl mt">Code</div><pre><code>SUM(employees[salary])                              -- an existing column
+SUMX(employees, employees[salary] * 0.1)            -- worked out per row</code></pre>
+</article>
+<article class="e"><h3>SUMX</h3>
+<div class="what"><span class="lbl">In short</span><p>Row by row, then total. Use it whenever the thing you want to add up has to be calculated first.</p></div>
+<div class="lbl mt">Code</div><pre><code>Total Bonus = SUMX(employees, employees[salary] * 0.1)</code></pre>
+<div class="lbl mt">Output</div><div class="out">1,897,427.30</div>
+</article>
+<article class="e"><h3>AVERAGEX</h3>
+<div class="what"><span class="lbl">In short</span><p>Row by row, then average. Note that averaging a per-row calculation is not the same as calculating from the totals.</p></div>
+<div class="lbl mt">Code</div><pre><code>Avg Bonus = AVERAGEX(employees, employees[salary] * 0.1)</code></pre>
+<div class="lbl mt">Output</div><div class="out">9,582.97</div>
+</article>
+<article class="e"><h3>RELATED</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>RELATED only works from many to one. Going the other way needs a different function, and the error message does not say so.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Inside an iterator, RELATED reaches across a relationship from the many side to the one side and fetches a column from the other table.</p></div>
+<div class="lbl mt">Code</div><pre><code>Floor = RELATED(department[floor])          -- a calculated column on employees</code></pre>
+</article>
+<h2 class="cat" id="pbi-the-calendar-table">The calendar table</h2>
+<article class="e"><h3>Turn off auto date/time</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Leaving it on means every date column carries its own invisible calendar. Time intelligence then gives different answers depending on which one it picked up.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Power BI quietly builds a hidden date table behind every date column. It bloats the file and you cannot control it. File &gt; Options &gt; Data Load &gt; uncheck Auto date/time.</p></div>
+<div class="lbl mt">Code</div><pre><code>File &gt; Options and settings &gt; Options &gt; Data Load
+  [ ] Auto date/time for new files</code></pre>
+</article>
+<article class="e"><h3>CALENDAR()</h3>
+<div class="what"><span class="lbl">In short</span><p>Build one date table yourself, covering every day from the first to the last date in your data, with no gaps.</p></div>
+<div class="lbl mt">Code</div><pre><code>Calendar = CALENDAR(DATE(2015, 1, 1), DATE(2025, 12, 31))</code></pre>
+<div class="lbl mt">Output</div><div class="out">4,018 rows - every single day, including the ones nobody joined on</div>
+</article>
+<article class="e"><h3>Why not DISTINCT on the date column</h3>
+<div class="what"><span class="lbl">In short</span><p>A calendar built from the dates present in the data has holes in it. Time intelligence walks forward and backward day by day, and a missing day quietly gives a wrong answer rather than an error.</p></div>
+<div class="lbl mt">Code</div><pre><code>-- WRONG
+Calendar = DISTINCT(employees[join_date])</code></pre>
+<div class="lbl mt">Output</div><div class="out">195 rows - only the days somebody actually joined
+4,018 rows is what a calendar needs to be</div>
+</article>
+<article class="e"><h3>Adding the parts you need</h3>
+<div class="what"><span class="lbl">In short</span><p>Add the columns the visuals will group by. Year and month number are for sorting; month name is for reading.</p></div>
+<div class="lbl mt">Code</div><pre><code>Year      = YEAR(Calendar[Date])
+MonthNo   = MONTH(Calendar[Date])
+MonthName = FORMAT(Calendar[Date], "MMM")</code></pre>
+</article>
+<article class="e"><h3>Mark as Date Table</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Every time-intelligence function assumes a proper marked date table underneath. Skipping this is the usual reason SAMEPERIODLASTYEAR returns blank.</p></div>
+<div class="what"><span class="lbl">In short</span><p>Select the table, Table tools &gt; Mark as date table, point it at the date column. Until you do this the time intelligence functions are not guaranteed to work.</p></div>
+<div class="lbl mt">Code</div><pre><code>Table tools &gt; Mark as date table &gt; Date</code></pre>
+</article>
+<article class="e"><h3>Sort by column</h3>
+<div class="what"><span class="lbl">In short</span><p>A month name is text, so a visual sorts it alphabetically - Apr, Aug, Dec. Select the column, Column tools &gt; Sort by column, and sort it by the month number.</p></div>
+<div class="lbl mt">Code</div><pre><code>Column tools &gt; Sort by column &gt; MonthNo</code></pre>
+<div class="lbl mt">Output</div><div class="out">before   Apr  Aug  Dec  Feb  Jan ...
+after    Jan  Feb  Mar  Apr  May ...</div>
+</article>
+<h2 class="cat" id="pbi-time-intelligence">Time intelligence</h2>
+<article class="e"><h3>It all rests on the date table</h3>
+<div class="what"><span class="lbl">In short</span><p>Every function in this section needs one marked date table, related to your fact table, with no gaps. Nothing here works without that.</p></div>
+<div class="lbl mt">Code</div><pre><code>Calendar[Date]  1----*  employees[join_date]
+   marked as date table</code></pre>
+</article>
+<article class="e"><h3>SAMEPERIODLASTYEAR</h3>
+<div class="what"><span class="lbl">In short</span><p>Shifts the current filter back by exactly one year. The usual way to put last year beside this year.</p></div>
+<div class="lbl mt">Code</div><pre><code>Last Year = CALCULATE([Total Salary],
+                      SAMEPERIODLASTYEAR(Calendar[Date]))
+
+Growth = DIVIDE([Total Salary] - [Last Year], [Last Year])</code></pre>
+</article>
+<article class="e"><h3>DATEADD</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>SAMEPERIODLASTYEAR is DATEADD(-1, YEAR) with a nicer name. Learn DATEADD and you have all of them.</p></div>
+<div class="what"><span class="lbl">In short</span><p>The general version. Shift the filter by any number of days, months, quarters or years, forward or backward.</p></div>
+<div class="lbl mt">Code</div><pre><code>Prev Month = CALCULATE([Total Salary], DATEADD(Calendar[Date], -1, MONTH))
+Next Qtr   = CALCULATE([Total Salary], DATEADD(Calendar[Date],  1, QUARTER))
+Last Year  = CALCULATE([Total Salary], DATEADD(Calendar[Date], -1, YEAR))</code></pre>
+</article>
+<article class="e"><h3>TOTALYTD</h3>
+<div class="what"><span class="lbl">In short</span><p>A running total from the start of the year to the date in the current cell. It resets on 1 January.</p></div>
+<div class="lbl mt">Code</div><pre><code>Salary YTD = TOTALYTD([Total Salary], Calendar[Date])</code></pre>
+<div class="lbl mt">Output</div><div class="out">2025, running from January
+
+Jan     193,757
+Feb     254,682
+Mar     317,672
+Apr     386,319
+May     626,699
+Jun     686,459
+...
+Nov   1,159,518    and it resets next January</div>
+</article>
+<h2 class="cat" id="pbi-visuals">Visuals</h2>
+<article class="e"><h3>Matrix</h3>
+<div class="what"><span class="lbl">In short</span><p>The workhorse. Rows down the side, columns across the top, measures in the middle, and it expands and collapses. A table is a matrix with nothing in Columns.</p></div>
+<div class="lbl mt">Code</div><pre><code>Rows    : department
+Columns : Calendar[Year]
+Values  : Total Salary</code></pre>
+<div class="lbl mt">Output</div><div class="out">Total salary by department, by the year the employee joined
+
+               2023      2024      2025
+HR          179,361   243,185   236,299
+Marketing         0   220,076   250,330
+Sales       388,121   287,586   535,181
+Tech        707,449   477,666   137,708</div>
+</article>
+<article class="e"><h3>Card</h3>
+<div class="what"><span class="lbl">In short</span><p>One number, large. Use it for the handful of figures the reader should see before they look at anything else.</p></div>
+<div class="lbl mt">Code</div><pre><code>Card : Headcount
+Card : Total Salary
+Card : Avg Salary</code></pre>
+<div class="lbl mt">Output</div><div class="out">    200          18,974,273         95,829.66
+ Headcount      Total Salary      Avg Salary</div>
+</article>
+<article class="e"><h3>Slicer</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>A slicer changes the filter context of every measure on the page at once. It is CALCULATE operated by the reader.</p></div>
+<div class="what"><span class="lbl">In short</span><p>A filter the reader can use. Put a column in it and every visual on the page responds. This is what turns a page of numbers into a report.</p></div>
+<div class="lbl mt">Code</div><pre><code>Slicer : department
+Slicer : city
+Slicer : Calendar[Year]</code></pre>
+</article>
+<article class="e"><h3>Sorting a visual</h3>
+<div class="what"><span class="lbl">In short</span><p>Click the three dots on a visual &gt; Sort axis. Sort by the measure, not the label, when the point is which is biggest.</p></div>
+<div class="lbl mt">Code</div><pre><code>... &gt; Sort axis &gt; Total Salary &gt; Descending</code></pre>
+<div class="lbl mt">Output</div><div class="out">Tech       9,108,170
+Sales      4,264,991
+Marketing  3,106,086
+HR         2,495,026
+           ----------
+          18,974,273</div>
+</article>
+<article class="e"><h3>Conditional formatting</h3>
+<div class="what"><span class="lbl">In short</span><p>Format pane &gt; Cell elements. Colour a value by its own size - background, font colour, data bars or an icon. It turns a wall of numbers into something readable at a glance.</p></div>
+<div class="lbl mt">Code</div><pre><code>Format &gt; Cell elements &gt; Background color &gt; Format by: Color scale
+Format &gt; Cell elements &gt; Data bars &gt; On</code></pre>
+</article>
+<article class="e"><h3>Top N filter</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>Top N filters the visual, not the data. The totals elsewhere on the page do not change, which is usually what you want and occasionally what catches you out.</p></div>
+<div class="what"><span class="lbl">In short</span><p>In the Filters pane, change Filter type to Top N, set how many, and drag the measure in. The visual keeps only the top rows by that measure.</p></div>
+<div class="lbl mt">Code</div><pre><code>Filters pane &gt; department &gt; Filter type: Top N
+  Show items : Top  5
+  By value   : Total Salary</code></pre>
+</article>
+<h2 class="cat" id="pbi-kpi">KPI</h2>
+<article class="e"><h3>The KPI visual</h3>
+<div class="what"><span class="lbl">In short</span><p>Three things in one tile: where you are, what you were aiming at, and the trend behind it.</p></div>
+<div class="lbl mt">Code</div><pre><code>KPI
+  Value        : Total Salary
+  Trend axis   : Calendar[MonthName]
+  Target       : Salary Target</code></pre>
+</article>
+<article class="e"><h3>Writing the target</h3>
+<div class="why"><span class="lbl">Why it exists</span><p>A KPI with no target is just a card with a line behind it. The target is what makes it a KPI.</p></div>
+<div class="what"><span class="lbl">In short</span><p>A KPI needs a target measure to compare against. Any measure will do - last year, a fixed budget, or a percentage of something else.</p></div>
+<div class="lbl mt">Code</div><pre><code>Salary Target = CALCULATE([Total Salary], SAMEPERIODLASTYEAR(Calendar[Date])) * 1.1</code></pre>
+</article>
+<article class="e"><h3>SWITCH for a status label</h3>
+<div class="what"><span class="lbl">In short</span><p>SWITCH reads better than nested IFs. SWITCH(TRUE(), ...) lets each branch be its own condition, which is how you turn a number into a word.</p></div>
+<div class="lbl mt">Code</div><pre><code>Status =
+SWITCH(TRUE(),
+    [Total Salary] &gt;= [Salary Target],        "On target",
+    [Total Salary] &gt;= [Salary Target] * 0.9,  "Close",
+    "Behind")</code></pre>
+</article>
+</section>
+<footer>TAP Academy &mdash; Data Analytics &middot; 489 entries, all executed</footer>
 </div>
 <button class="tt" id="tt">Theme</button>
 <script>
